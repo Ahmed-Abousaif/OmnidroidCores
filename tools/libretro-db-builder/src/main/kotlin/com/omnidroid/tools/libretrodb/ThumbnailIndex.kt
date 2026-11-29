@@ -20,6 +20,7 @@ internal object ThumbnailIndex {
             "gbc" to "Nintendo - Game Boy Color",
             "gba" to "Nintendo - Game Boy Advance",
             "n64" to "Nintendo - Nintendo 64",
+            "sg1000" to "Sega - SG-1000",
             "sms" to "Sega - Master System - Mark III",
             "psp" to "Sony - PlayStation Portable",
             "nds" to "Nintendo - Nintendo DS",

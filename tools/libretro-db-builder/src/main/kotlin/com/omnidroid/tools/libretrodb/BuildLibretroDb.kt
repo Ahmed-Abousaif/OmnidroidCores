@@ -19,6 +19,7 @@ private val SYSTEMS =
         "Nintendo - Super Nintendo Entertainment System.rdb" to "snes",
         "Sega - Mega Drive - Genesis.rdb" to "md",
         "Sega - 32X.rdb" to "32x",
+        "Sega - SG-1000.rdb" to "sg1000",
         "Nintendo - Game Boy.rdb" to "gb",
         "Nintendo - Game Boy Color.rdb" to "gbc",
         "Nintendo - Game Boy Advance.rdb" to "gba",
@@ -155,7 +156,7 @@ private fun placeSlices(
     }
     byCore.forEach { (core, coreSlices) ->
         SliceWriter.place(coresRoot, core, coreSlices.sortedBy { it.spec.id })
-        if (core == "picodrive") SliceWriter.place(coresRoot, core, coreSlices.sortedBy { it.spec.id }, bundled = true)
+        if (core in setOf("picodrive", "gearsystem")) SliceWriter.place(coresRoot, core, coreSlices.sortedBy { it.spec.id }, bundled = true)
     }
     val bundled = File(coresRoot, "bundled-cores/src/main/assets/libretro-db/bundled")
     bundled.mkdirs()
@@ -179,7 +180,7 @@ private fun writeDetection(
     DriverManager.getConnection("jdbc:sqlite:${output.absolutePath}").use { connection ->
         connection.autoCommit = false
         val statement = connection.createStatement()
-        statement.execute("PRAGMA user_version = 1")
+        statement.execute("PRAGMA user_version = 2")
         statement.execute(
             """
             CREATE TABLE arcade_sets (
@@ -255,7 +256,7 @@ private fun writeDetection(
         markerInsert.executeBatch()
 
         val cartInsert = connection.prepareStatement("INSERT INTO bin_carts (crc, system) VALUES (?, ?)")
-        rows.filter { it.system in setOf("atari7800", "pce", "32x", "atari5200", "atari800", "colecovision", "c64", "msx", "msx2", "apple2", "jaguar") }.forEach { row ->
+        rows.filter { it.system in setOf("atari7800", "pce", "sg1000", "32x", "atari5200", "atari800", "colecovision", "c64", "msx", "msx2", "apple2", "jaguar") }.forEach { row ->
             val crc = row.crc32 ?: return@forEach
             cartInsert.setString(1, crc)
             cartInsert.setString(2, row.system)

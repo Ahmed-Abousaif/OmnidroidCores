@@ -147,6 +147,7 @@ CORES: Dict[str, CoreSpec] = {
         keep_debug_symbols="*/*/libyuzu-android.so",
     ),
     # Sega
+    "gearsystem": CoreSpec("gearsystem", "Sega SG-1000 / Master System / Game Gear"),
     "genesis_plus_gx": CoreSpec("genesis_plus_gx", "Sega Genesis / Master System / Game Gear / CD"),
     "picodrive": CoreSpec("picodrive", "Sega Genesis / Sega CD / 32X"),
     "flycast": CoreSpec("flycast", "Sega Dreamcast"),

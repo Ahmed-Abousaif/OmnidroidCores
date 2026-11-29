@@ -1,6 +1,17 @@
 {
   "schemaVersion": 1,
   "cores": {
+    "gearsystem": {
+      "ra_supported": true,
+      "ra_console_ids": [
+        11,
+        15,
+        33
+      ],
+      "library_name": "Gearsystem",
+      "ra_notes": "Master System, Game Gear and SG-1000; single-system sessions only.",
+      "quirks": []
+    },
     "stella": {
       "ra_supported": true,
       "ra_console_ids": [25],

@@ -1,0 +1,32 @@
+{
+  "source": "https://github.com/drhelius/Gearsystem",
+  "retrieved": "2026-11-29",
+  "distribution": "Unmodified Libretro buildbot Android libraries; buildbot does not expose the source revision.",
+  "api_reference_revision": "bcf7408f1b6872016d1492536ec9c9cab7ce7b10",
+  "binaries": [
+    {
+      "abi": "arm64-v8a",
+      "sha256": "559b9328491629219480dd3c34ee7e55338a8d306b10507e64a3fdfc66d33a36",
+      "size": 875912,
+      "url": "https://buildbot.libretro.com/nightly/android/latest/arm64-v8a/gearsystem_libretro_android.so.zip"
+    },
+    {
+      "abi": "armeabi-v7a",
+      "sha256": "f2344fcf52d490ccb8c3d652202dd02d72605753d77791f927d421c93865e493",
+      "size": 532456,
+      "url": "https://buildbot.libretro.com/nightly/android/latest/armeabi-v7a/gearsystem_libretro_android.so.zip"
+    },
+    {
+      "abi": "x86",
+      "sha256": "9cf142e98c532c23518930a4fa26d97e7fd5e3de4ff497cb162a44accd173703",
+      "size": 831096,
+      "url": "https://buildbot.libretro.com/nightly/android/latest/x86/gearsystem_libretro_android.so.zip"
+    },
+    {
+      "abi": "x86_64",
+      "sha256": "aa6e78ff2fd50b713b03e026f325fe954a41c9eff0eb86dca61aa9a3c729a8bf",
+      "size": 887360,
+      "url": "https://buildbot.libretro.com/nightly/android/latest/x86_64/gearsystem_libretro_android.so.zip"
+    }
+  ]
+}

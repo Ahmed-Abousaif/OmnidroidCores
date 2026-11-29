@@ -48,3 +48,15 @@ tasks.register<JavaExec>("buildLegacySystems") {
         layout.projectDirectory.dir("cache/legacy").asFile.absolutePath,
     )
 }
+
+tasks.register<JavaExec>("buildSg1000") {
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass.set("com.omnidroid.tools.libretrodb.BuildSg1000")
+    args(
+        rootProject.file("omnidroid-cores").absolutePath,
+        rootProject.projectDir.absolutePath,
+        layout.projectDirectory
+            .dir("cache")
+            .asFile.absolutePath,
+    )
+}

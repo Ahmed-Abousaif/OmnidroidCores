@@ -20,6 +20,7 @@ private val SYSTEMS =
         "Sega - Mega Drive - Genesis.rdb" to "md",
         "Sega - 32X.rdb" to "32x",
         "Sega - SG-1000.rdb" to "sg1000",
+        "Philips - CD-i.rdb" to "cdi",
         "Nintendo - Game Boy.rdb" to "gb",
         "Nintendo - Game Boy Color.rdb" to "gbc",
         "Nintendo - Game Boy Advance.rdb" to "gba",
@@ -156,7 +157,7 @@ private fun placeSlices(
     }
     byCore.forEach { (core, coreSlices) ->
         SliceWriter.place(coresRoot, core, coreSlices.sortedBy { it.spec.id })
-        if (core in setOf("picodrive", "gearsystem")) SliceWriter.place(coresRoot, core, coreSlices.sortedBy { it.spec.id }, bundled = true)
+        if (core in setOf("picodrive", "gearsystem", "opencdi")) SliceWriter.place(coresRoot, core, coreSlices.sortedBy { it.spec.id }, bundled = true)
     }
     val bundled = File(coresRoot, "bundled-cores/src/main/assets/libretro-db/bundled")
     bundled.mkdirs()

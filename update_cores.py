@@ -43,6 +43,7 @@ BUILDBOT_BASE = "https://buildbot.libretro.com/nightly/android/latest"
 
 class SourceType(str, Enum):
     BUILDBOT = "buildbot"
+    GITHUB_RELEASE = "github_release"
     EDEN_SOURCE = "eden_source"
     ARMSX3_SOURCE = "armsx3_source"
     CEMU = "cemu"
@@ -60,6 +61,11 @@ class CoreSpec:
     extra_libs: Tuple[str, ...] = ()
     namespace_override: str = ""
     keep_debug_symbols: str = "*/*/*_libretro_android.so"
+    release_repo: str = ""
+    release_tag: str = ""
+    release_asset: str = ""
+    release_sha256: str = ""
+    archive_so_name: str = ""
 
     @property
     def target_so_name(self) -> str:
@@ -86,6 +92,14 @@ class CoreSpec:
 # Declarative Core Registry
 # ---------------------------------------------------------------------------
 CORES: Dict[str, CoreSpec] = {
+    "opencdi": CoreSpec(
+        "opencdi", "Philips CD-i", source=SourceType.GITHUB_RELEASE,
+        supported_abis=("arm64-v8a", "armeabi-v7a"),
+        release_repo="sigsantilio/opencdi", release_tag="v0.4.3",
+        release_asset="opencdi-libretro-android.zip",
+        release_sha256="59f8b545d661de47742225a743baba4eab80fd8d5be2ed88fe70b74c34889549",
+        archive_so_name="opencdi_libretro_android.so",
+    ),
     # Additional consoles and computers
     "a5200": CoreSpec("a5200", "a5200"),
     "atari800": CoreSpec("atari800", "Atari800"),
@@ -389,6 +403,33 @@ def download_github_release_asset(
     return False
 
 
+def sync_release_core(spec: CoreSpec, abi: str, out_dir: pathlib.Path, cache_dir: pathlib.Path) -> int:
+    """Install an exact release member only after checking the archive hash and ELF ABI."""
+    cache = cache_dir / f"{spec.name}-{spec.release_tag}-{spec.release_asset}"
+    if not cache.exists():
+        raw = fetch_url(f"https://github.com/{spec.release_repo}/releases/download/{spec.release_tag}/{spec.release_asset}")
+    else:
+        raw = cache.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != spec.release_sha256:
+        raise ValueError(f"Release checksum mismatch for {spec.name}")
+    with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+        member = archive.getinfo(f"{abi}/{spec.archive_so_name}")
+        if member.file_size > 256 * 1024 * 1024:
+            raise ValueError("Release core is too large")
+        binary = archive.read(member)
+    machines = {"arm64-v8a": (2, 183), "armeabi-v7a": (1, 40), "x86": (1, 3), "x86_64": (2, 62)}
+    elf_class, machine = machines[abi]
+    if len(binary) < 64 or binary[:6] != b"\x7fELF" + bytes((elf_class, 1)) or int.from_bytes(binary[18:20], "little") != machine:
+        raise ValueError(f"Release core is not a {abi} ELF library")
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    cache.write_bytes(raw)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    staged = out_dir / f"{spec.target_so_name}.part"
+    staged.write_bytes(binary)
+    staged.replace(out_dir / spec.target_so_name)
+    return len(binary)
+
+
 def strip_binary_if_needed(so_path: pathlib.Path) -> bool:
     """Strips debug symbols if binary is larger than expected (> 35MB) and unstripped."""
     if not so_path.exists() or so_path.stat().st_size < 35_000_000:
@@ -580,6 +621,19 @@ def update_core(
                 continue
             ok, msg = download_libretro_buildbot_core(spec, abi, jni_dir / abi)
             results[abi] = f"OK ({msg})" if ok else f"FAIL ({msg})"
+
+    elif spec.source == SourceType.GITHUB_RELEASE:
+        for abi in spec.supported_abis:
+            if abi not in selected_abis:
+                continue
+            if dry_run:
+                results[abi] = f"[DRY-RUN] Would fetch verified release {spec.release_tag} for {abi}"
+                continue
+            try:
+                size = sync_release_core(spec, abi, jni_dir / abi, cache_dir)
+                results[abi] = f"OK ({spec.release_tag}, {size:,} bytes, SHA-256 verified)"
+            except Exception as error:
+                results[abi] = f"FAIL ({error})"
 
     elif spec.source == SourceType.EDEN_SOURCE:
         if "arm64-v8a" in selected_abis:

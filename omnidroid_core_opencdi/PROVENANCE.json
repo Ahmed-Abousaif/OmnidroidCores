@@ -1,0 +1,20 @@
+{
+  "source": "https://github.com/sigsantilio/opencdi",
+  "release": "v0.4.3",
+  "source_revision": "1e2ddff6a048c1d57d6ed3e18db18d6cb35116f7",
+  "archive": "https://github.com/sigsantilio/opencdi/releases/download/v0.4.3/opencdi-libretro-android.zip",
+  "archive_sha256": "59f8b545d661de47742225a743baba4eab80fd8d5be2ed88fe70b74c34889549",
+  "distribution": "Unmodified upstream release binaries, renamed with the lib prefix for Android packaging.",
+  "binaries": [
+    {
+      "abi": "arm64-v8a",
+      "size": 1983760,
+      "sha256": "d339932c4beb77f2db0bdb442e4817d98b3ce6cb27abe233ee6c9d521806966b"
+    },
+    {
+      "abi": "armeabi-v7a",
+      "size": 1422432,
+      "sha256": "9637c7bd3226e82e919f000c48b0d4d7db4a9ae6e34c1311b5192e04b812f18e"
+    }
+  ]
+}

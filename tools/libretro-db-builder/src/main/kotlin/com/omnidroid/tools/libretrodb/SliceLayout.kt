@@ -14,6 +14,7 @@ internal object SliceLayout {
             SliceSpec("atari5200", listOf("atari5200"), listOf("a5200")),
             SliceSpec("atari800", listOf("atari800"), listOf("atari800")),
             SliceSpec("saturn", listOf("saturn"), listOf("yabasanshiro")),
+            SliceSpec("cdi", listOf("cdi"), listOf("opencdi")),
             SliceSpec("3do", listOf("3do"), listOf("opera")),
             SliceSpec("colecovision", listOf("colecovision"), listOf("gearcoleco")),
             SliceSpec("c64", listOf("c64"), listOf("vice_x64")),

@@ -28,6 +28,7 @@ internal object ThumbnailIndex {
             "atari5200" to "Atari - 5200",
             "atari800" to "Atari - 8-bit Family",
             "saturn" to "Sega - Saturn",
+            "cdi" to "Philips - CD-i",
             "3do" to "The 3DO Company - 3DO",
             "colecovision" to "Coleco - ColecoVision",
             "c64" to "Commodore - 64",
@@ -109,13 +110,16 @@ internal object ThumbnailIndex {
         return ThumbnailLibrary(boxarts, titles, snaps)
     }
 
+    private val branches = mapOf("Philips_-_CD-i" to "main")
+
     private fun fetchIndex(repo: String): String? {
+        val branch = branches[repo] ?: "master"
         val root = "https://api.github.com/repos/libretro-thumbnails/$repo/git/trees"
-        val whole = fetch("$root/master?recursive=1")
+        val whole = fetch("$root/$branch?recursive=1")
         if (whole != null && whole.status == 200 && !truncated(whole.body)) return whole.body
         if (whole?.status == 404) return null
         println("full tree for $repo failed (${whole?.status}); fetching each thumbnail folder")
-        val master = fetch("$root/master")
+        val master = fetch("$root/$branch")
         check(master != null && master.status == 200) { "Thumbnail index for $repo returned HTTP ${master?.status}" }
         val shas = treeShas(master.body)
         val combined = StringBuilder("{\"truncated\":false,\"tree\":[")

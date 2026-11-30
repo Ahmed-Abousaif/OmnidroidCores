@@ -60,3 +60,15 @@ tasks.register<JavaExec>("buildSg1000") {
             .asFile.absolutePath,
     )
 }
+
+tasks.register<JavaExec>("buildCdi") {
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass.set("com.omnidroid.tools.libretrodb.BuildCdi")
+    args(
+        rootProject.file("omnidroid-cores").absolutePath,
+        rootProject.projectDir.absolutePath,
+        layout.projectDirectory
+            .dir("cache")
+            .asFile.absolutePath,
+    )
+}

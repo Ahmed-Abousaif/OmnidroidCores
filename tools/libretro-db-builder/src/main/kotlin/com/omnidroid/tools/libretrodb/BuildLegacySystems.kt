@@ -73,11 +73,6 @@ object BuildLegacySystems {
             SliceWriter.place(cores, core, owned)
             SliceWriter.place(cores, core, owned, bundled = true)
         }
-        // A base asset source also supports on-demand flavors before the next core repository release.
-        val legacy = File(app, "omnidroid-metadata-libretro-db/src/main/assets/libretro-db/legacy").apply { mkdirs() }
-        newSlices.forEach { File(legacy, it.fileName).writeBytes(it.gzip) }
-        File(legacy, "manifest.json").writeText(SliceWriter.manifest(newSlices))
-
         val bundled = File(cores, "bundled-cores/src/main/assets/libretro-db/bundled")
         val existing = readSlices(bundled).filterNot { it.spec.id in databases }
         newSlices.forEach { File(bundled, it.fileName).writeBytes(it.gzip) }

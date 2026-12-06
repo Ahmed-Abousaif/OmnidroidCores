@@ -44,6 +44,7 @@ private val SYSTEMS =
         "FBNeo - Arcade Games.rdb" to "fbneo",
         "MAME 2003-Plus.rdb" to "mame2003plus",
         "NEC - PC Engine - TurboGrafx 16.rdb" to "pce",
+        "NEC - PC Engine CD - TurboGrafx-CD.rdb" to "pcecd",
         "Atari - Lynx.rdb" to "lynx",
         "Atari - 7800.rdb" to "atari7800",
         "Sega - Mega-CD - Sega CD.rdb" to "scd",
@@ -157,7 +158,9 @@ private fun placeSlices(
     }
     byCore.forEach { (core, coreSlices) ->
         SliceWriter.place(coresRoot, core, coreSlices.sortedBy { it.spec.id })
-        if (core in setOf("picodrive", "gearsystem", "opencdi")) SliceWriter.place(coresRoot, core, coreSlices.sortedBy { it.spec.id }, bundled = true)
+        if (core in setOf("picodrive", "gearsystem", "opencdi", "geargrafx", "mednafen_pce_fast")) {
+            SliceWriter.place(coresRoot, core, coreSlices.sortedBy { it.spec.id }, bundled = true)
+        }
     }
     val bundled = File(coresRoot, "bundled-cores/src/main/assets/libretro-db/bundled")
     bundled.mkdirs()

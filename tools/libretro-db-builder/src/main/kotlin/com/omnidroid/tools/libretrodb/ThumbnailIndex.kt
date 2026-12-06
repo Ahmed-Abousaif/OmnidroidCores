@@ -41,6 +41,7 @@ internal object ThumbnailIndex {
             "fbneo" to "MAME",
             "mame2003plus" to "MAME",
             "pce" to "NEC - PC Engine - TurboGrafx 16",
+            "pcecd" to "NEC - PC Engine CD - TurboGrafx-CD",
             "lynx" to "Atari - Lynx",
             "atari7800" to "Atari - 7800",
             "scd" to "Sega - Mega-CD - Sega CD",

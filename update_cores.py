@@ -183,6 +183,7 @@ CORES: Dict[str, CoreSpec] = {
     "fbneo": CoreSpec("fbneo", "FinalBurn Neo Arcade"),
     "mame2003_plus": CoreSpec("mame2003_plus", "MAME 2003-Plus Arcade"),
     # NEC & Bandai & SNK
+    "geargrafx": CoreSpec("geargrafx", "PC Engine / PC Engine CD"),
     "mednafen_pce_fast": CoreSpec("mednafen_pce_fast", "PC Engine / TurboGrafx-16"),
     "mednafen_ngp": CoreSpec("mednafen_ngp", "Neo Geo Pocket / Color"),
     "mednafen_wswan": CoreSpec("mednafen_wswan", "WonderSwan / Color"),

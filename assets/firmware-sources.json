@@ -125,6 +125,22 @@
           "sha256": "62e646cc9f0d50422016f12a77995be5547649b5961b58c883ff4d48baac280f"
         }
       ]
+    },
+    "pc-engine-cd": {
+      "file": "pc-engine-cd.zip",
+      "size": 145820,
+      "sha256": "5415c1a63241aae6774d624ab921ae6ba5859ce50156aa8d61c00b9259552364",
+      "files": [
+        {
+          "name": "syscard3.pce",
+          "sourcePath": "BIOS/syscard3.pce",
+          "size": 262144,
+          "md5": "38179df8f4ac870017db21ebcbf53114",
+          "source": "retropie",
+          "sourceUrl": "https://raw.githubusercontent.com/archtaurus/RetroPieBIOS/c4ba6e653a7e431b31c5a3ec4a6577081102cf20/BIOS/syscard3.pce",
+          "sha256": "e11527b3b96ce112a037138988ca72fd117a6b0779c2480d9e03eaebece3d9ce"
+        }
+      ]
     }
   }
 }

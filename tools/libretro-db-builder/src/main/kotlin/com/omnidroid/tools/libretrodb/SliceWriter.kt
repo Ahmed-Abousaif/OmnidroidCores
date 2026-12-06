@@ -11,7 +11,7 @@ internal data class SliceFile(
     val gzip: ByteArray,
     val sha256: String,
     val rows: Int,
-    val fileName: String = "${spec.id}.sqlite." + if (spec.id in setOf("cdi", "sg1000", "32x", "atari5200", "atari800", "saturn", "3do", "colecovision", "c64", "msx", "msx2", "apple2", "jaguar")) "gzip" else "gz",
+    val fileName: String = "${spec.id}.sqlite." + if (spec.id in setOf("cdi", "pcecd", "sg1000", "32x", "atari5200", "atari800", "saturn", "3do", "colecovision", "c64", "msx", "msx2", "apple2", "jaguar")) "gzip" else "gz",
 )
 
 internal object SliceWriter {
@@ -147,7 +147,14 @@ internal object SliceWriter {
         dir.mkdirs()
         // Android expands .gz assets and removes the suffix; keep new core assets compressed
         // so their names and bytes continue to match the verified manifest at runtime.
-        val packaged = slices.map { if (coreName in setOf("picodrive", "gearsystem", "opencdi")) it.copy(fileName = "${it.spec.id}.sqlite.gzip") else it }
+        val packaged =
+            slices.map {
+                if (coreName in setOf("picodrive", "gearsystem", "opencdi", "geargrafx", "mednafen_pce_fast")) {
+                    it.copy(fileName = "${it.spec.id}.sqlite.gzip")
+                } else {
+                    it
+                }
+            }
         packaged.forEach { slice ->
             File(dir, slice.fileName).writeBytes(slice.gzip)
             val previous = File(dir, "${slice.spec.id}.sqlite.gz")

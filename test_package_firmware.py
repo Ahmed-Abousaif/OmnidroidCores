@@ -10,7 +10,7 @@ import package_firmware
 class FirmwarePackageTests(unittest.TestCase):
     def test_checked_in_archives_match_the_pinned_configuration(self):
         config = json.loads(package_firmware.CONFIG_PATH.read_text())
-        self.assertEqual(set(config["packages"]), {"saturn", "colecovision", "msx"})
+        self.assertEqual(set(config["packages"]), {"saturn", "colecovision", "msx", "pc-engine-cd"})
         for name, entries in config["packages"].items():
             package_firmware.validate_package((package_firmware.ROOT / "assets" / (name + ".zip")).read_bytes(), entries)
 

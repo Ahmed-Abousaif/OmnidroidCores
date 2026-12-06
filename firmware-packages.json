@@ -76,6 +76,15 @@
         "md5": "febe8782b466d7c3b16de6d104826b34",
         "source": "fmsx"
       }
+    ],
+    "pc-engine-cd": [
+      {
+        "name": "syscard3.pce",
+        "sourcePath": "BIOS/syscard3.pce",
+        "size": 262144,
+        "md5": "38179df8f4ac870017db21ebcbf53114",
+        "source": "retropie"
+      }
     ]
   },
   "sources": {

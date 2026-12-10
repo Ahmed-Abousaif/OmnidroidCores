@@ -1,1 +1,1 @@
-{"schemaVersion":4,"slices":[{"sliceId":"nds","systems":["nds"],"file":"nds.sqlite.gz","sha256":"52c43a4aaa5ebe84640694d0bfd49dc79fbc311be0696bd848ce34cc931e96d7","size":658440,"rows":12367}],"manifestSha":"b5a356506a638e7a54937a85446ef6b65da8fc2563f2b2c83f464597cbb7ad75"}
+{"schemaVersion":4,"slices":[{"sliceId":"nds","systems":["nds"],"file":"nds.sqlite.gz","sha256":"4820d43cac7501a9ef5aca8878e44ee38cc656672d95d22ef7fb4279f5497ae0","size":580452,"rows":12367}],"manifestSha":"7ac60ab82032dc1c6ac958a29bb9060832c50ba6279fe8b3a10208f9089b2b06"}

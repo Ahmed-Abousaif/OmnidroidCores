@@ -1,1 +1,1 @@
-{"schemaVersion":4,"slices":[{"sliceId":"atari2600","systems":["atari2600"],"file":"atari2600.sqlite.gz","sha256":"74aed78ae8ffa4dd66c6bb3bdde04fcd4fce0966ceebdb5563b96f950fefc368","size":73320,"rows":1535}],"manifestSha":"0d990986b1e7be53856431c43a7bdc290d3d9e828e78188596c512b871ae8ed4"}
+{"schemaVersion":4,"slices":[{"sliceId":"atari2600","systems":["atari2600"],"file":"atari2600.sqlite.gz","sha256":"c54cfb4d0fd8b3436e4be85687be5674179fe2de6c1a0ef9840427caad7ded77","size":62990,"rows":1535}],"manifestSha":"741e0ff91aa4ad462d6e0322500e9c339ed1752e59cedf80a2cf5c43dfa5f964"}

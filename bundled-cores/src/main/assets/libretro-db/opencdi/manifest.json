@@ -1,1 +1,1 @@
-{"schemaVersion":4,"slices":[{"sliceId":"cdi","systems":["cdi"],"file":"cdi.sqlite.gzip","sha256":"2ed2823c20d1030df763caa835e7198fb6e46c3da896e59122dff266018564e4","size":127837,"rows":2310}],"manifestSha":"f0c27aabd71e276778736e0abc8635e3339c5e4bc8a3be9e55ca26276466a0e0"}
+{"schemaVersion":4,"slices":[{"sliceId":"cdi","systems":["cdi"],"file":"cdi.sqlite.gzip","sha256":"19a6bf1f8ecfef3943191918cedce941b0ac3113a3e97d1cf931da4bbcc2060c","size":124576,"rows":2310}],"manifestSha":"27599d2616aed4fe4bd2c3c9f553730bdf1b314718abe497e1484fdc57c2c3e6"}

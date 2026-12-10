@@ -33,12 +33,11 @@ class GearsystemCatalogTest {
             DriverManager.getConnection("jdbc:sqlite:${unpacked.absolutePath}").use { database ->
                 val result =
                     database.createStatement().executeQuery(
-                        "SELECT count(*),count(DISTINCT crc32),sum(thumbnailPath IS NOT NULL) FROM games WHERE system = 'sg1000'",
+                        "SELECT count(*),count(DISTINCT crc32) FROM games WHERE system = 'sg1000'",
                     )
                 assertTrue(result.next())
                 assertTrue(result.getInt(1) > 100)
                 assertTrue(result.getInt(2) > 100)
-                assertTrue(result.getInt(3) > 0)
             }
         } finally {
             unpacked.delete()

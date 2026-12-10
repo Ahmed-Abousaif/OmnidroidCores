@@ -1,1 +1,1 @@
-{"schemaVersion":4,"slices":[{"sliceId":"atari5200","systems":["atari5200"],"file":"atari5200.sqlite.gzip","sha256":"992030b18d9f93ee5110827e2513bdc470e13b7027eb8137b10402819777bcf6","size":11083,"rows":247}],"manifestSha":"f92b3ca4fb6216329d96f63cbe06928b018e6fc61a20116efae1d6ef7c09e3e6"}
+{"schemaVersion":4,"slices":[{"sliceId":"atari5200","systems":["atari5200"],"file":"atari5200.sqlite.gzip","sha256":"3baaed54ff676561b69302c83e007f1401612f4531c8a8ad27bbacdb5062019e","size":10053,"rows":247}],"manifestSha":"6b62a418fd78fa2072a75acb54dedffa396ab5af5f6bfcc849a52546a6303e57"}

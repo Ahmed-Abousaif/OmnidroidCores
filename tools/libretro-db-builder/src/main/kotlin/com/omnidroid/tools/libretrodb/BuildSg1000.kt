@@ -21,13 +21,12 @@ object BuildSg1000 {
         }
         val rows = RdbGames.read(rdb, "sg1000")
         check(rows.isNotEmpty()) { "The SG-1000 catalog is empty" }
-        val covered = ThumbnailMatcher.assign(rows, ThumbnailIndex.load(cache, listOf("sg1000")))
         Class.forName("org.sqlite.JDBC")
         val database = File(cache, "sg1000.sqlite")
-        SliceWriter.writeGames(database, covered)
+        SliceWriter.writeGames(database, rows)
         val gzip = SliceWriter.gzip(database)
         val added =
-            SliceFile(SliceLayout.slices.single { it.id == "sg1000" }, gzip, SliceWriter.sha256(gzip), covered.size)
+            SliceFile(SliceLayout.slices.single { it.id == "sg1000" }, gzip, SliceWriter.sha256(gzip), rows.size)
         val genesis = File(cores, "omnidroid_core_genesis_plus_gx/src/main/assets/libretro-db/genesis_plus_gx")
         val shared = readSlices(genesis).filter { it.spec.id in setOf("sms", "gg") }
         check(shared.size == 2)

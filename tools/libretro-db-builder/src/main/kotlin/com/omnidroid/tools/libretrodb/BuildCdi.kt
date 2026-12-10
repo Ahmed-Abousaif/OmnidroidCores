@@ -19,13 +19,12 @@ object BuildCdi {
         }
         val rows = RdbGames.read(rdb, "cdi")
         check(rows.isNotEmpty()) { "The CD-i catalog is empty" }
-        val covered = ThumbnailMatcher.assign(rows, ThumbnailIndex.load(cache, listOf("cdi")))
         Class.forName("org.sqlite.JDBC")
         val database = File(cache, "cdi.sqlite")
-        SliceWriter.writeGames(database, covered)
+        SliceWriter.writeGames(database, rows)
         val gzip = SliceWriter.gzip(database)
         val added =
-            SliceFile(SliceLayout.slices.single { it.id == "cdi" }, gzip, SliceWriter.sha256(gzip), covered.size)
+            SliceFile(SliceLayout.slices.single { it.id == "cdi" }, gzip, SliceWriter.sha256(gzip), rows.size)
         SliceWriter.place(cores, "opencdi", listOf(added))
         SliceWriter.place(cores, "opencdi", listOf(added), bundled = true)
 

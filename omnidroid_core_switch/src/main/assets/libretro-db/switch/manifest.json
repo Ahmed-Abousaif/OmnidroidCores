@@ -1,1 +1,1 @@
-{"schemaVersion":4,"slices":[{"sliceId":"switch","systems":["switch"],"file":"switch.sqlite.gz","sha256":"617bef9864846e6a918405a6af8e446fe139ea360a52cce5680d48ee9ed70918","size":1354369,"rows":29572}],"manifestSha":"ce71ee3a62d03a57b621c25acc44955db61b61d18f07230f45b37c10d9bbcb98"}
+{"schemaVersion":4,"slices":[{"sliceId":"switch","systems":["switch"],"file":"switch.sqlite.gz","sha256":"6fda4cfd2051cf494bbc1afe19ccc4d73db1fab2a3cbef3b9b8829cc233d6b84","size":1352159,"rows":29572}],"manifestSha":"0e6e0a0624992d77d13ac97d1903988153bb95657894fcf5376f35bf828c9f1d"}

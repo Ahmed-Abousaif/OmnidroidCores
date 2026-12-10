@@ -1,1 +1,1 @@
-{"schemaVersion":4,"slices":[{"sliceId":"lynx","systems":["lynx"],"file":"lynx.sqlite.gz","sha256":"1f340c6e3ccc672584179607680356546e345938402baad0f6a106273b228a51","size":33289,"rows":919}],"manifestSha":"ed2a87587baa4bcca52a355332887a05d697e3be6c8ff1cfdb96df037ba16b24"}
+{"schemaVersion":4,"slices":[{"sliceId":"lynx","systems":["lynx"],"file":"lynx.sqlite.gz","sha256":"4dbd681b33189f567cb4c1633108ea6e1d9f9c1d3896fe03006daba36704b2aa","size":30438,"rows":919}],"manifestSha":"0ef79dfff1c5d9d33c4d55e28f660906a6d95ad2bd33644b842395174f1d5a2c"}

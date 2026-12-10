@@ -21,13 +21,12 @@ object BuildSega32x {
         }
         val rows = RdbGames.read(rdb, "32x")
         check(rows.isNotEmpty()) { "The 32X catalog is empty" }
-        val covered = ThumbnailMatcher.assign(rows, ThumbnailIndex.load(cache, listOf("32x")))
         Class.forName("org.sqlite.JDBC")
         val database = File(cache, "32x.sqlite")
-        SliceWriter.writeGames(database, covered)
+        SliceWriter.writeGames(database, rows)
         val gzip = SliceWriter.gzip(database)
         val added =
-            SliceFile(SliceLayout.slices.single { it.id == "32x" }, gzip, SliceWriter.sha256(gzip), covered.size)
+            SliceFile(SliceLayout.slices.single { it.id == "32x" }, gzip, SliceWriter.sha256(gzip), rows.size)
         val genesis = File(cores, "omnidroid_core_genesis_plus_gx/src/main/assets/libretro-db/genesis_plus_gx")
         val shared = readSlices(genesis).filter { it.spec.id in setOf("md", "scd") }
         check(shared.size == 2)

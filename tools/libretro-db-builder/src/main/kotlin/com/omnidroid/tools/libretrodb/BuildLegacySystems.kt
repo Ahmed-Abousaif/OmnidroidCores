@@ -43,16 +43,8 @@ object BuildLegacySystems {
                 }
                 val rows = RdbGames.read(file, system)
                 check(rows.isNotEmpty()) { "$databaseName catalog is empty" }
-                val thumbnails =
-                    runCatching { ThumbnailIndex.load(cache, listOf(system)) }.getOrElse {
-                        println(
-                            "$system thumbnail index unavailable: ${it.message}; retaining catalog without precomputed art paths",
-                        )
-                        emptyMap()
-                    }
-                val covered = ThumbnailMatcher.assign(rows, thumbnails)
                 val sqlite = File(cache, "$system.sqlite")
-                SliceWriter.writeGames(sqlite, covered)
+                SliceWriter.writeGames(sqlite, rows)
                 val gzip = SliceWriter.gzip(sqlite)
                 val slice =
                     SliceFile(
@@ -61,10 +53,10 @@ object BuildLegacySystems {
                         },
                         gzip,
                         SliceWriter.sha256(gzip),
-                        covered.size,
+                        rows.size,
                         "$system.sqlite.gzip",
                     )
-                println("$system: ${covered.size} games")
+                println("$system: ${rows.size} games")
                 slice to rows
             }
         val newSlices = slices.map { it.first }

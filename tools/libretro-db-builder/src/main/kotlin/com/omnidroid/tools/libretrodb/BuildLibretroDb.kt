@@ -87,10 +87,6 @@ fun main(args: Array<String>) {
     println("switch ${switchRows.size}")
     rows += switchRows
 
-    val libraries = ThumbnailIndex.load(cache, ThumbnailIndex.folders.keys)
-    val covered = ThumbnailMatcher.assign(rows, libraries)
-    println("thumbnail paths ${covered.count { it.thumbnailPath != null }}")
-
     val fbneoSets = setNames(rows, "fbneo")
     val mameSets = setNames(rows, "mame2003plus")
     val overlap = fbneoSets.intersect(mameSets)
@@ -106,9 +102,9 @@ fun main(args: Array<String>) {
     Class.forName("org.sqlite.JDBC")
     val catalogIndex = args.indexOf("--catalog-origin")
     val catalogOrigin = if (catalogIndex >= 0) args.getOrNull(catalogIndex + 1) else System.getenv("OMNIDROID_CATALOG_ORIGIN")
-    val seeds = CatalogSeeds.load(catalogOrigin, covered.map { it.system }.distinct())
+    val seeds = CatalogSeeds.load(catalogOrigin, rows.map { it.system }.distinct())
     println("Verified catalog seeds ${seeds.size}")
-    val built = buildSlices(cache, covered, seeds)
+    val built = buildSlices(cache, rows, seeds)
     placeSlices(coresRoot, built)
     writeDetection(appRoot, rows, members)
     println("Wrote ${built.size} slices")

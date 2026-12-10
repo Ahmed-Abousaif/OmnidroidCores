@@ -29,11 +29,10 @@ class OpenCdiCatalogTest {
             DriverManager.getConnection("jdbc:sqlite:${unpacked.absolutePath}").use { database ->
                 val result =
                     database.createStatement().executeQuery(
-                        "SELECT count(*),sum(thumbnailPath IS NOT NULL) FROM games WHERE system = 'cdi'",
+                        "SELECT count(*) FROM games WHERE system = 'cdi'",
                     )
                 assertTrue(result.next())
                 assertTrue(result.getInt(1) > 100)
-                assertTrue(result.getInt(2) > 0)
             }
         } finally {
             unpacked.delete()

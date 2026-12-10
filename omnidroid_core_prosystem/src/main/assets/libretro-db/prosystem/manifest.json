@@ -1,1 +1,1 @@
-{"schemaVersion":4,"slices":[{"sliceId":"atari7800","systems":["atari7800"],"file":"atari7800.sqlite.gz","sha256":"1fc70403c63b0c1451ed299a3defba003845162fb0f200c74bbee90ad11d24ac","size":19103,"rows":509}],"manifestSha":"90becfa855c75f92bade0ef3b03e7b05440b7960f958b78b2f6fc508679afc78"}
+{"schemaVersion":4,"slices":[{"sliceId":"atari7800","systems":["atari7800"],"file":"atari7800.sqlite.gz","sha256":"6ea391fe42983aebce9330722c542894a36a92882dba5154b4c704315a009854","size":17681,"rows":509}],"manifestSha":"d2d6d8303c0d1a6b39c66c9c55d19b46bb1832f2a547b1adcdd298a47ab02866"}

@@ -1,1 +1,1 @@
-{"schemaVersion":4,"slices":[{"sliceId":"dreamcast","systems":["dreamcast"],"file":"dreamcast.sqlite.gz","sha256":"2b4e2fb7888f4519e748d95de1e3acc33d06527f6906f3e5f86440a661225614","size":83674,"rows":1656}],"manifestSha":"ad0d3411b5abf1abba4c81e1158d37db7678059b530febc815265e00667350c5"}
+{"schemaVersion":4,"slices":[{"sliceId":"dreamcast","systems":["dreamcast"],"file":"dreamcast.sqlite.gz","sha256":"0c7dc6e4577ae2ba1a59b5c7375762926dfa4ae3b9950aec701c71799618ac30","size":75064,"rows":1656}],"manifestSha":"4d906664f90f16271ca8faa98aa0d75add4b137de016cac1b8535744221d8d92"}

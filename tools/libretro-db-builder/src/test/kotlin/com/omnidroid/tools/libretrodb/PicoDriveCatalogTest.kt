@@ -33,12 +33,11 @@ class PicoDriveCatalogTest {
             DriverManager.getConnection("jdbc:sqlite:${unpacked.absolutePath}").use { database ->
                 val result =
                     database.createStatement().executeQuery(
-                        "SELECT count(*),count(DISTINCT crc32),sum(thumbnailPath IS NOT NULL) FROM games WHERE system = '32x'",
+                        "SELECT count(*),count(DISTINCT crc32) FROM games WHERE system = '32x'",
                     )
                 assertTrue(result.next())
                 assertTrue(result.getInt(1) > 100)
                 assertTrue(result.getInt(2) > 100)
-                assertTrue(result.getInt(3) > 0)
             }
         } finally {
             unpacked.delete()

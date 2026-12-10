@@ -1,1 +1,1 @@
-{"schemaVersion":4,"slices":[{"sliceId":"nes","systems":["nes"],"file":"nes.sqlite.gz","sha256":"4bf3fa5a4fc3f1fb020826a30b0f2d3c0a5a1b07ccf3d2eeda507b17f7954a56","size":952809,"rows":25216}],"manifestSha":"b2c14d43a7b56922da66f5c379fedf4485dc1fa7f8f4bbc9a89dee006d6bb707"}
+{"schemaVersion":4,"slices":[{"sliceId":"nes","systems":["nes"],"file":"nes.sqlite.gz","sha256":"0320d6f8e4df60adf27243d8c7414136b641ee4e5f6af50665abd0d2e4ff2a3e","size":870588,"rows":25216}],"manifestSha":"9bbe5353a55ee0deb5ca935cc34593d1722b160fab96ef19db64e523140dcd90"}

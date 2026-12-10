@@ -1,1 +1,1 @@
-{"schemaVersion":4,"slices":[{"sliceId":"n64","systems":["n64"],"file":"n64.sqlite.gz","sha256":"c582d5f4fae6e85bf383fa8f1c7215597d03dd203dabc3509848be00cbc817f3","size":80002,"rows":2303}],"manifestSha":"cc79f5a1eeb3051dc2eb7c5755c73211084aef98e82c36b1c3daf17f16f86f1b"}
+{"schemaVersion":4,"slices":[{"sliceId":"n64","systems":["n64"],"file":"n64.sqlite.gz","sha256":"d1cf8ee1afe39ee5bd181e40599afeb23d3a6656ecde01acb1d11586746b6133","size":73148,"rows":2303}],"manifestSha":"aebd33ea888c07c7b256c39bf81d222649f947fe939bd3ebd6845b09c5f0751e"}

@@ -1,1 +1,1 @@
-{"schemaVersion":4,"slices":[{"sliceId":"3do","systems":["3do"],"file":"3do.sqlite.gzip","sha256":"c0fed35fad8971f53e0d66d0846de41988f8b519f365df98a67d0db5b240c891","size":35883,"rows":606}],"manifestSha":"3589df299743fb4712239a0301f8eb0aa94ff30f2fc7daaa235c6b94f447227c"}
+{"schemaVersion":4,"slices":[{"sliceId":"3do","systems":["3do"],"file":"3do.sqlite.gzip","sha256":"4f49eb04fb3ae40568c08e6dd0da7fd2d45b81786d44e9f456374afd28b7776a","size":32112,"rows":606}],"manifestSha":"6b8214096ed0eb5c57e9ba0cd6e4e7b72118979b4eb42a507fc104a08687988b"}

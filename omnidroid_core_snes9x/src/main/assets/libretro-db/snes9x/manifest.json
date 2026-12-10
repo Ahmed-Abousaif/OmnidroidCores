@@ -1,1 +1,1 @@
-{"schemaVersion":4,"slices":[{"sliceId":"snes","systems":["snes"],"file":"snes.sqlite.gz","sha256":"daabb5ccdc1a471995db65407552430cc8a81993f1a43dd85a92a46663ccd996","size":321422,"rows":7000}],"manifestSha":"f63e10db86d72a44c05d861eebe0c13eed601cbc31308b799b6fc0d4294ce186"}
+{"schemaVersion":4,"slices":[{"sliceId":"snes","systems":["snes"],"file":"snes.sqlite.gz","sha256":"255923834709d64af2720843c076ba347fbfdd7638080a04c43c2c2a353dc008","size":292853,"rows":7000}],"manifestSha":"157daf53530bec7e38ce56f4b8b51c812533265259e3301e6d251b5cf5905f9f"}

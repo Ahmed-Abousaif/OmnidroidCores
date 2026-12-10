@@ -1,1 +1,1 @@
-{"schemaVersion":4,"slices":[{"sliceId":"dos","systems":["dos"],"file":"dos.sqlite.gz","sha256":"f4e34d3d9c9dba0d1ad21c61cf1bb06fd045301f2bc5ab9de9159fa53fedeaa9","size":864623,"rows":24968}],"manifestSha":"b98271227af2a6ff5a7c2ff1b8275697db86aa2ebbd254c07a9d3f9ea94af600"}
+{"schemaVersion":4,"slices":[{"sliceId":"dos","systems":["dos"],"file":"dos.sqlite.gz","sha256":"6071c98a1502aca5a5a6aa81fdffb1c14499faa654b92f3669416de20d7f60cf","size":789108,"rows":24968}],"manifestSha":"96c961617efec8bfeafef71bff92bec258eec402bf0bff550d23dc1b1b863080"}

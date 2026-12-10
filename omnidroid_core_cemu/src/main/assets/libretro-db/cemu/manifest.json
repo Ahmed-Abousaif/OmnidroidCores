@@ -1,1 +1,1 @@
-{"schemaVersion":4,"slices":[{"sliceId":"wiiu","systems":["wiiu"],"file":"wiiu.sqlite.gz","sha256":"a74cfd646c350d8f8bb8424365922f3872ea99a17f154d040e6dbe0ade56cd51","size":23182,"rows":491}],"manifestSha":"d3f7499a7d495ac1d3fef5fbf7619e90b25c3158a15be64556cda00390cfd95c"}
+{"schemaVersion":4,"slices":[{"sliceId":"wiiu","systems":["wiiu"],"file":"wiiu.sqlite.gz","sha256":"be8d9077bdc47aeaca8a3d65b480cf4f08b8d980fbf540975df0f164201df9e6","size":19178,"rows":491}],"manifestSha":"9d5dac7cada23f3b2204db2a746501452ebc56a82824bfbfbdeaf02191932a09"}

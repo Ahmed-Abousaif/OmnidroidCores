@@ -1,15 +1,15 @@
 {
   "repository": "https://git.eden-emu.dev/eden-emu/eden.git",
-  "commit": "4a2c923419da30bc272df6dbeb2866dd1b59cade",
+  "commit": "80b718a6daa453d76eae3590282cb074c53b824b",
   "abi": "arm64-v8a",
   "ndk": "30.0.16248370",
   "android_api": 26,
   "configuration": "Release",
   "sha256": {
-    "libyuzu-android.so": "fc423d662e91873bd47195b181bb2e19fb63613da53894eacd796aa4b42cfc8d",
-    "libhook_impl.so": "6e61e66dcfc2d5e1de15c9c4dfcd385f9949741daad75c4fb8f5ab79bb5e1150",
-    "libmain_hook.so": "937ab24f421ca4d8b8cd5e78552c55e8a33f3c86b86381755d2602b0a599cb42",
-    "libgsl_alloc_hook.so": "2770157c0dcf2beab91fdaf81f32306ad6c6d17f1c134f72a8b719b7bef82ce4",
-    "libfile_redirect_hook.so": "1c40df89fe2e70eae1e19c8526a74430e3dbf3b47b4067115abbcc8323a78895"
+    "libyuzu-android.so": "e37339e93780ae5a0163b4ef9a0699399300447230e91e3d54ad578265d0a6d7",
+    "libhook_impl.so": "97c5ffaad04a598ed0a37f31e2f8d4868e3bf13a242103f8f66bc50fdbef58a8",
+    "libmain_hook.so": "3629a66c36fe6ddc1195ef523b77ed3b524f831d5d3be0d8caee52f14035cdcb",
+    "libgsl_alloc_hook.so": "cf6a807e19232e03c049d4c2654d8db1faf258607f79add13a1b8ae0af1e60f9",
+    "libfile_redirect_hook.so": "d2a0a19a66b9c5d0ec60a61e0069b88e3e5a7beb242ec512156e7b878e0d0ff4"
   }
 }

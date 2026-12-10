@@ -100,7 +100,8 @@ def stage_libraries(build: Path, source: Path, output: Path, commit: str, ndk: P
     if not (sdl_java / "SDL.java").is_file():
         raise RuntimeError(f"SDL Java bridge missing: {sdl_java}")
     cache = (build / "CMakeCache.txt").read_text(encoding="utf-8")
-    sdl_root = re.search(r"^CPM_PACKAGE_SDL3_SOURCE_DIR:INTERNAL=(.+)$", cache, re.MULTILINE)
+    sdl_root = re.search(r"^CPM(?:UTIL)?_PACKAGE_SDL3_SOURCE_DIR:INTERNAL=(.+)$", cache, re.MULTILINE)
+    # Eden renamed CPM_PACKAGE_* to CPMUTIL_PACKAGE_* in late 2026; accept either.
     if not sdl_root:
         raise RuntimeError("SDL3 source directory is missing from CMakeCache.txt")
     sdl_license = Path(sdl_root.group(1).strip()) / "include/SDL3/SDL_copying.h"

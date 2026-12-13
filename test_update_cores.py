@@ -50,6 +50,15 @@ class TestUpdateCores(unittest.TestCase):
         melondsds = CORES["melondsds"]
         self.assertEqual(melondsds.dummy_abis, ("x86",))
 
+    def test_3ds_and_ps2_cores_come_from_buildbot(self):
+        for name in ("citra", "azahar", "armsx2"):
+            self.assertEqual(CORES[name].source, SourceType.BUILDBOT)
+        self.assertEqual(CORES["citra"].supported_abis, ("arm64-v8a", "x86_64"))
+        self.assertEqual(CORES["citra"].buildbot_zip_name, "citra_libretro_android.so.zip")
+        self.assertEqual(CORES["azahar"].buildbot_zip_name, "azahar_libretro.so.zip")
+        self.assertEqual(CORES["azahar"].target_so_name, "libazahar_libretro_android.so")
+        self.assertEqual(CORES["armsx2"].buildbot_zip_name, "armsx2_libretro_android.so.zip")
+
     def test_scaffolding_generation(self):
         with tempfile.TemporaryDirectory() as tmp_dir:
             core_dir = pathlib.Path(tmp_dir) / "omnidroid_core_switch"

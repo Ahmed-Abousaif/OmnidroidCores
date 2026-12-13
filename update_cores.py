@@ -66,6 +66,7 @@ class CoreSpec:
     release_asset: str = ""
     release_sha256: str = ""
     archive_so_name: str = ""
+    buildbot_zip: str = ""
 
     @property
     def target_so_name(self) -> str:
@@ -76,6 +77,10 @@ class CoreSpec:
     @property
     def upstream_core_name(self) -> str:
         return self.upstream_name or self.name
+
+    @property
+    def buildbot_zip_name(self) -> str:
+        return self.buildbot_zip or f"{self.upstream_core_name}_libretro_android.so.zip"
 
     @property
     def namespace(self) -> str:
@@ -129,14 +134,14 @@ CORES: Dict[str, CoreSpec] = {
     "citra": CoreSpec(
         "citra",
         "Nintendo 3DS (Citra)",
-        source=SourceType.LOCAL,
         supported_abis=("arm64-v8a", "x86_64"),
     ),
     "azahar": CoreSpec(
         "azahar",
         "Nintendo 3DS (Azahar)",
-        source=SourceType.LOCAL,
         supported_abis=("arm64-v8a",),
+        # The buildbot names this one without the usual "_android" suffix.
+        buildbot_zip="azahar_libretro.so.zip",
     ),
     "cemu": CoreSpec(
         "cemu",
@@ -175,8 +180,7 @@ CORES: Dict[str, CoreSpec] = {
     "ppsspp": CoreSpec("ppsspp", "Sony PlayStation Portable (PSP)"),
     "armsx2": CoreSpec(
         "armsx2",
-        "Sony PlayStation 2 (AetherSX2 / NetherSX2)",
-        source=SourceType.LOCAL,
+        "Sony PlayStation 2 (ARMSX2)",
         supported_abis=("arm64-v8a",),
     ),
     # Arcade
@@ -277,7 +281,7 @@ def download_libretro_buildbot_core(
     out_dir: pathlib.Path,
 ) -> Tuple[bool, str]:
     """Downloads a core zip from the Libretro buildbot and extracts the .so library."""
-    zip_filename = f"{spec.upstream_core_name}_libretro_android.so.zip"
+    zip_filename = spec.buildbot_zip_name
     url = f"{BUILDBOT_BASE}/{abi}/{zip_filename}"
     target_file = out_dir / spec.target_so_name
 

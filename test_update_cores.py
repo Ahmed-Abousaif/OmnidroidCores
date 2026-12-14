@@ -33,7 +33,7 @@ class TestUpdateCores(unittest.TestCase):
         self.assertEqual(snes.dummy_abis, ())
 
         switch = CORES["switch"]
-        self.assertEqual(switch.target_so_name, "libyuzu-android.so")
+        self.assertEqual(switch.target_so_name, "libomnidroid-eden.so")
         self.assertEqual(switch.namespace, "com.omnidroid.core.switch_emu")
         self.assertEqual(switch.dummy_abis, ("armeabi-v7a", "x86", "x86_64"))
 
@@ -76,7 +76,7 @@ class TestUpdateCores(unittest.TestCase):
 
             gradle_text = gradle.read_text(encoding="utf-8")
             self.assertIn('namespace = "com.omnidroid.core.switch_emu"', gradle_text)
-            self.assertIn('keepDebugSymbols += setOf("*/*/libyuzu-android.so")', gradle_text)
+            self.assertIn('keepDebugSymbols += setOf("*/*/libomnidroid-eden.so")', gradle_text)
 
     def test_dummy_abi_generator(self):
         with tempfile.TemporaryDirectory() as tmp_dir:

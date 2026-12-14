@@ -157,7 +157,7 @@ CORES: Dict[str, CoreSpec] = {
         "Nintendo Switch (Eden)",
         source=SourceType.EDEN_SOURCE,
         supported_abis=("arm64-v8a",),
-        so_name="libyuzu-android.so",
+        so_name="libomnidroid-eden.so",
         extra_libs=(
             "libhook_impl.so",
             "libmain_hook.so",
@@ -165,7 +165,7 @@ CORES: Dict[str, CoreSpec] = {
             "libfile_redirect_hook.so",
         ),
         namespace_override="com.omnidroid.core.switch_emu",
-        keep_debug_symbols="*/*/libyuzu-android.so",
+        keep_debug_symbols="*/*/libomnidroid-eden.so",
     ),
     # Sega
     "gearsystem": CoreSpec("gearsystem", "Sega SG-1000 / Master System / Game Gear"),

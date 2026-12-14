@@ -18,7 +18,7 @@
   "android_api": 28,
   "abi": "arm64-v8a",
   "library": "libomnidroid-vita3k.so",
-  "sha256": "3e0ad42a62b39ba441bd5afde46afa9a32d1283c5a4b5082df2ee56b8ef69b47",
+  "sha256": "43871c754af2403ed18dce1fcb1c5a9e51b342e5e5f18573da8f4dd840569690",
   "profile": "omnidroid-engine-only",
   "host_abi_version": 1,
   "packaging": "single-library"

@@ -5,7 +5,7 @@
   "android_api": 33,
   "abi": "arm64-v8a",
   "library": "libomnidroid-armsx3.so",
-  "sha256": "8c7751cad63900904025e48069e97bf00558cf35c2fb16c7a3f9395ea50cd11e",
+  "sha256": "cee47649dd8830b7b8bed19b5ef191988f3035369f4543ed8d88df55dbb4505b",
   "profile": "omnidroid-engine-only",
   "host_abi_version": 1,
   "packaging": "single-library"

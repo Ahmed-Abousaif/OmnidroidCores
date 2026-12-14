@@ -1,0 +1,25 @@
+{
+  "repository": "https://github.com/Ahmed-Abousaif/Vita3K-Plus",
+  "upstream": "https://github.com/nckstwrt/Vita3K-Plus",
+  "commit": "5581fb1151451fbedc64265d01742483908b87b4",
+  "patches": [
+    "0001-Add-Omnidroid-engine-only-build-hooks.patch",
+    "0002-Create-the-Android-Vulkan-surface-from-the-host-s-na.patch",
+    "0003-Run-guest-threads-on-std-thread-in-the-Omnidroid-eng.patch",
+    "0004-Read-battery-state-from-the-Omnidroid-host.patch",
+    "0005-Let-the-Omnidroid-host-supply-device-motion.patch",
+    "0006-Use-the-Omnidroid-host-s-JNI-environment-for-custom-.patch",
+    "0007-Skip-the-SDL-toast-for-unsupported-BCn-textures-in-t.patch",
+    "0008-Add-the-missing-util-fork_build.h-for-Omnidroid-engi.patch",
+    "0009-Add-a-bounded-ATRAC9-decode-for-Vita3K-Plus.patch",
+    "0010-Read-files-without-SDL-s-Android-asset-fallback-in-t.patch"
+  ],
+  "ndk": "29.0.14206865",
+  "android_api": 28,
+  "abi": "arm64-v8a",
+  "library": "libomnidroid-vita3k.so",
+  "sha256": "3e0ad42a62b39ba441bd5afde46afa9a32d1283c5a4b5082df2ee56b8ef69b47",
+  "profile": "omnidroid-engine-only",
+  "host_abi_version": 1,
+  "packaging": "single-library"
+}

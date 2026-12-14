@@ -6,10 +6,12 @@
   "android_api": 26,
   "configuration": "Release",
   "sha256": {
-    "libyuzu-android.so": "e37339e93780ae5a0163b4ef9a0699399300447230e91e3d54ad578265d0a6d7",
-    "libhook_impl.so": "97c5ffaad04a598ed0a37f31e2f8d4868e3bf13a242103f8f66bc50fdbef58a8",
-    "libmain_hook.so": "3629a66c36fe6ddc1195ef523b77ed3b524f831d5d3be0d8caee52f14035cdcb",
-    "libgsl_alloc_hook.so": "cf6a807e19232e03c049d4c2654d8db1faf258607f79add13a1b8ae0af1e60f9",
-    "libfile_redirect_hook.so": "d2a0a19a66b9c5d0ec60a61e0069b88e3e5a7beb242ec512156e7b878e0d0ff4"
-  }
+    "libomnidroid-eden.so": "9fc7df39a7d34d8cf5235d028dc8f13967438ba1970563a5279c1075a6e3e191",
+    "libhook_impl.so": "cff7c70622c8373af2ca12260f0f052f7c7bafb2c7a59483e44b5f824618e206",
+    "libmain_hook.so": "ad795f25fa4209ce545296ddebcd04cba67fbc0370a94629c0474470d28a1321",
+    "libgsl_alloc_hook.so": "36565b47df9923866f72047e96260267c388e731b55e42cd63e216087902a1f3",
+    "libfile_redirect_hook.so": "4ec2dba4b130810957e42e1862ea312cfb5fbbb4d91c679d02654b963f3db8e1"
+  },
+  "profile": "omnidroid-engine-only",
+  "host_abi_version": 1
 }

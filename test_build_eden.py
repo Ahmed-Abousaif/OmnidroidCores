@@ -97,56 +97,34 @@ class EdenBuildTests(unittest.TestCase):
                 stage_libraries(root / "build", root / "source", output, "sha", root / "ndk")
             self.assertEqual((output / LIBRARIES[0]).read_bytes(), b"old binary")
 
-    def test_packaging_records_source_and_binary_hashes_and_copies_sdl_bridge(self):
+    def test_packaging_records_hashes_and_removes_the_app_host_and_sdl_bridge(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             libraries = root / "build/lib"
             libraries.mkdir(parents=True)
             for name in LIBRARIES:
                 (libraries / name).write_bytes(arm64_elf())
-            sdl = root / "source/externals/generated/sdl/java/org/libsdl/app"
-            sdl.mkdir(parents=True)
-            (sdl / "SDL.java").write_text("// original SDL source")
-            sdl_root = root / "sdl"
-            (sdl_root / "include/SDL3").mkdir(parents=True)
-            (sdl_root / "include/SDL3/SDL_copying.h").write_text("SDL license")
-            (root / "build/CMakeCache.txt").write_text(f"CPM_PACKAGE_SDL3_SOURCE_DIR:INTERNAL={sdl_root}\n")
             tool = root / "ndk/toolchains/llvm/prebuilt/host/bin/llvm-strip"
             tool.parent.mkdir(parents=True)
             tool.touch()
             output = root / "core/src/main/jniLibs/arm64-v8a"
+            output.mkdir(parents=True)
+            (output / "libyuzu-android.so").write_bytes(b"upstream app host")
+            sdl = output.parents[1] / "sdl/java/org/libsdl/app"
+            sdl.mkdir(parents=True)
+            (sdl / "SDL.java").write_text("// old SDL bridge")
             with patch("build_eden.run"):
                 stage_libraries(root / "build", root / "source", output, "commit-sha", root / "ndk",
                                 base_hooks=root / "base-hooks")
             metadata = json.loads((output.parents[1] / "eden-build.json").read_text())
             self.assertEqual(metadata["commit"], "commit-sha")
+            self.assertEqual(metadata["profile"], "omnidroid-engine-only")
             self.assertEqual(set(metadata["sha256"]), set(LIBRARIES))
-            self.assertTrue((output.parents[1] / "sdl/java/org/libsdl/app/SDL.java").is_file())
-            self.assertEqual((output.parents[1] / "sdl/LICENSE.txt").read_text(), "SDL license")
+            self.assertEqual(LIBRARIES[0], "libomnidroid-eden.so")
+            self.assertFalse((output / "libyuzu-android.so").exists())
+            self.assertFalse((output.parents[1] / "sdl").exists())
             for name in LIBRARIES[1:]:
                 self.assertEqual((root / "base-hooks" / name).read_bytes(), (output / name).read_bytes())
-
-    def test_packaging_reads_the_renamed_cpmutil_sdl_key(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            libraries = root / "build/lib"
-            libraries.mkdir(parents=True)
-            for name in LIBRARIES:
-                (libraries / name).write_bytes(arm64_elf())
-            sdl = root / "source/externals/generated/sdl/java/org/libsdl/app"
-            sdl.mkdir(parents=True)
-            (sdl / "SDL.java").write_text("// original SDL source")
-            sdl_root = root / "sdl"
-            (sdl_root / "include/SDL3").mkdir(parents=True)
-            (sdl_root / "include/SDL3/SDL_copying.h").write_text("SDL license")
-            (root / "build/CMakeCache.txt").write_text(f"CPMUTIL_PACKAGE_SDL3_SOURCE_DIR:INTERNAL={sdl_root}\n")
-            tool = root / "ndk/toolchains/llvm/prebuilt/host/bin/llvm-strip"
-            tool.parent.mkdir(parents=True)
-            tool.touch()
-            output = root / "core/src/main/jniLibs/arm64-v8a"
-            with patch("build_eden.run"):
-                stage_libraries(root / "build", root / "source", output, "commit-sha", root / "ndk")
-            self.assertEqual((output.parents[1] / "sdl/LICENSE.txt").read_text(), "SDL license")
 
     def test_rejects_wrong_architecture_or_non_elf(self):
         with tempfile.TemporaryDirectory() as directory:

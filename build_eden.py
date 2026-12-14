@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build Eden's Android native libraries from a resolved upstream commit."""
+"""Build Eden engine-only with Omnidroid's own host (modules/switch/engine); no upstream app host."""
 
 from __future__ import annotations
 
@@ -15,8 +15,9 @@ import sys
 import tempfile
 
 EDEN_URL = "https://git.eden-emu.dev/eden-emu/eden.git"
+ENGINE_LIBRARY = "libomnidroid-eden.so"
 LIBRARIES = (
-    "libyuzu-android.so", "libhook_impl.so", "libmain_hook.so",
+    ENGINE_LIBRARY, "libhook_impl.so", "libmain_hook.so",
     "libgsl_alloc_hook.so", "libfile_redirect_hook.so",
 )
 NDK_VERSION = "30.0.16248370"
@@ -25,6 +26,7 @@ ANDROID_API = 26
 CORES_ROOT = Path(__file__).resolve().parent
 DEFAULT_SOURCE = CORES_ROOT.parent / "modules/switch/upstream/eden"
 DEFAULT_OUTPUT = CORES_ROOT / "omnidroid_core_switch/src/main/jniLibs/arm64-v8a"
+ENGINE = CORES_ROOT.parent / "modules/switch/engine"
 
 
 def run(command: list[str], **kwargs) -> str:
@@ -96,17 +98,6 @@ def stage_libraries(build: Path, source: Path, output: Path, commit: str, ndk: P
             raise RuntimeError(f"Expected exactly one built {name}, found {len(candidates)}")
         validate_library(candidates[0])
         libraries[name] = candidates[0]
-    sdl_java = source / "externals/generated/sdl/java/org/libsdl/app"
-    if not (sdl_java / "SDL.java").is_file():
-        raise RuntimeError(f"SDL Java bridge missing: {sdl_java}")
-    cache = (build / "CMakeCache.txt").read_text(encoding="utf-8")
-    sdl_root = re.search(r"^CPM(?:UTIL)?_PACKAGE_SDL3_SOURCE_DIR:INTERNAL=(.+)$", cache, re.MULTILINE)
-    # Eden renamed CPM_PACKAGE_* to CPMUTIL_PACKAGE_* in late 2026; accept either.
-    if not sdl_root:
-        raise RuntimeError("SDL3 source directory is missing from CMakeCache.txt")
-    sdl_license = Path(sdl_root.group(1).strip()) / "include/SDL3/SDL_copying.h"
-    if not sdl_license.is_file():
-        raise RuntimeError(f"SDL license missing: {sdl_license}")
     strip = next((ndk / "toolchains/llvm/prebuilt").glob("*/bin/llvm-strip*"))
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output.parent, prefix=".eden-") as temporary:
@@ -118,14 +109,11 @@ def stage_libraries(build: Path, source: Path, output: Path, commit: str, ndk: P
             "repository": EDEN_URL, "commit": commit, "abi": "arm64-v8a",
             "ndk": ndk.name, "android_api": ANDROID_API, "configuration": "Release",
             "sha256": {name: hashlib.sha256((staged / name).read_bytes()).hexdigest() for name in libraries},
+            "profile": "omnidroid-engine-only", "host_abi_version": 1,
         }
-        # Source files live outside src/main/java because the dynamic feature hasCode=false.
-        java_output = output.parents[1] / "sdl/java/org/libsdl/app"
-        for old in java_output.glob("*.java"):
-            if not (sdl_java / old.name).is_file():
-                old.unlink()
-        shutil.copytree(sdl_java, java_output, dirs_exist_ok=True)
-        shutil.copy2(sdl_license, output.parents[1] / "sdl/LICENSE.txt")
+        # The engine-only library replaces Eden's app library and its SDL Java bridge.
+        shutil.rmtree(output.parents[1] / "sdl", ignore_errors=True)
+        (output / "libyuzu-android.so").unlink(missing_ok=True)
         if base_hooks is not None:
             base_hooks.mkdir(parents=True, exist_ok=True)
             for name in LIBRARIES[1:]:
@@ -136,7 +124,8 @@ def stage_libraries(build: Path, source: Path, output: Path, commit: str, ndk: P
         (output.parents[1] / "eden-build.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
 
 
-def build_eden(source: Path, output: Path, ref: str = "master", jobs: int = 2) -> str:
+def build_eden(source: Path, output: Path, ref: str = "master", jobs: int = 2,
+               build_root: Path | None = None) -> str:
     source, output = source.resolve(), output.resolve()
     commit = update_source(source, ref)
     ndk, cmake, ninja = sdk_tools(source)
@@ -148,10 +137,13 @@ def build_eden(source: Path, output: Path, ref: str = "master", jobs: int = 2) -
     if not shader_compiler:
         raise RuntimeError("Install glslangValidator (Vulkan SDK on Windows, glslang-tools on Linux) and add it to PATH")
     # Separate build trees prevent stale outputs from a previous commit being packaged.
-    build = CORES_ROOT / ".cache/eden" / commit / ndk.name
+    root = build_root or CORES_ROOT / ".cache/eden" / commit / ndk.name
+    staged = root / "source"
+    build = root / "engine-v1"
     build.mkdir(parents=True, exist_ok=True)
+    run([sys.executable, str(ENGINE / "stage_project.py"), str(source), str(staged)])
     run([
-        str(cmake), "-S", str(source), "-B", str(build), "-G", "Ninja",
+        str(cmake), "-S", str(staged), "-B", str(build), "-G", "Ninja",
         f"-DCMAKE_MAKE_PROGRAM={ninja.as_posix()}",
         "-DCMAKE_NINJA_FORCE_RESPONSE_FILE=ON",
         f"-DGLSLANGVALIDATOR={Path(shader_compiler).as_posix()}",
@@ -159,14 +151,19 @@ def build_eden(source: Path, output: Path, ref: str = "master", jobs: int = 2) -
         "-DANDROID_ABI=arm64-v8a", f"-DANDROID_PLATFORM=android-{ANDROID_API}",
         "-DANDROID_STL=c++_static", "-DCMAKE_BUILD_TYPE=Release",
         f"-DCMAKE_LIBRARY_OUTPUT_DIRECTORY={(build / 'lib').as_posix()}",
-        "-DENABLE_QT=OFF", "-DENABLE_WEB_SERVICE=ON",
+        "-DENABLE_QT=OFF", "-DENABLE_WEB_SERVICE=OFF", "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
+        f"-DCPM_SOURCE_CACHE={(source / '.cache/cpm').as_posix()}",
         "-DCPMUTIL_FORCE_BUNDLED=ON", "-DYUZU_USE_BUNDLED_FFMPEG=ON",
         "-DYUZU_USE_BUNDLED_SDL3=ON", "-DANDROID_ARM_NEON=ON",
         "-DBUILD_TESTING=OFF", "-DYUZU_TESTS=OFF", "-DDYNARMIC_TESTS=OFF",
         "-DENABLE_UPDATE_CHECKER=OFF", "-DYUZU_DOWNLOAD_ANDROID_VVL=OFF",
     ])
     run([str(cmake), "--build", str(build), "--parallel", str(jobs), "--target",
-         "yuzu-android", "hook_impl", "main_hook", "gsl_alloc_hook", "file_redirect_hook"])
+         "omnidroid-eden-engine", "hook_impl", "main_hook", "gsl_alloc_hook", "file_redirect_hook"])
+    engine = next(build.rglob(ENGINE_LIBRARY))
+    nm = next((ndk / "toolchains/llvm/prebuilt").glob("*/bin/llvm-nm*"))
+    run([sys.executable, str(ENGINE / "verify_boundary.py"), "--compile-commands", str(build / "compile_commands.json"),
+         "--library", str(engine), "--nm", str(nm)])
     base_hooks = CORES_ROOT.parent / "omnidroid-app/src/main/jniLibs/arm64-v8a"
     stage_libraries(build, source, output, commit, ndk,
                     base_hooks=base_hooks if base_hooks.is_dir() else None)
@@ -181,6 +178,7 @@ def main() -> int:
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--jobs", type=int, default=2)
     parser.add_argument("--update-only", action="store_true")
+    parser.add_argument("--build-root", type=Path, help="Build directory, useful with Docker volumes")
     args = parser.parse_args()
     if args.jobs < 1:
         parser.error("--jobs must be positive")
@@ -188,7 +186,7 @@ def main() -> int:
         if args.update_only:
             update_source(args.source.resolve(), args.ref)
         else:
-            build_eden(args.source, args.output, args.ref, args.jobs)
+            build_eden(args.source, args.output, args.ref, args.jobs, args.build_root)
     except (OSError, RuntimeError, ValueError, subprocess.CalledProcessError) as error:
         print(f"Eden build failed: {error}", file=sys.stderr)
         return 1

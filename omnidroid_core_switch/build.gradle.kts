@@ -15,7 +15,7 @@ android {
     packaging {
         jniLibs {
             useLegacyPackaging = true
-            keepDebugSymbols += setOf("*/*/libyuzu-android.so")
+            keepDebugSymbols += setOf("*/*/libomnidroid-eden.so")
         }
     }
 }

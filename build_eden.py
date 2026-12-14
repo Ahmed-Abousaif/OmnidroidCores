@@ -27,6 +27,7 @@ CORES_ROOT = Path(__file__).resolve().parent
 DEFAULT_SOURCE = CORES_ROOT.parent / "modules/switch/upstream/eden"
 DEFAULT_OUTPUT = CORES_ROOT / "omnidroid_core_switch/src/main/jniLibs/arm64-v8a"
 ENGINE = CORES_ROOT.parent / "modules/switch/engine"
+VERIFY_BOUNDARY = CORES_ROOT.parent / "modules/host/tools/verify_boundary.py"
 
 
 def run(command: list[str], **kwargs) -> str:
@@ -151,7 +152,13 @@ def build_eden(source: Path, output: Path, ref: str = "master", jobs: int = 2,
         "-DANDROID_ABI=arm64-v8a", f"-DANDROID_PLATFORM=android-{ANDROID_API}",
         "-DANDROID_STL=c++_static", "-DCMAKE_BUILD_TYPE=Release",
         f"-DCMAKE_LIBRARY_OUTPUT_DIRECTORY={(build / 'lib').as_posix()}",
-        "-DENABLE_QT=OFF", "-DENABLE_WEB_SERVICE=OFF", "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
+        "-DENABLE_QT=OFF", "-DENABLE_WEB_SERVICE=OFF", "-DENABLE_LTO=ON",
+        # Hidden by default: LTO can then inline and drop across Eden, and emulated TLS
+        # helpers (API < 29) stay local. The hook libraries mark their entry points default.
+        "-DCMAKE_C_VISIBILITY_PRESET=hidden", "-DCMAKE_CXX_VISIBILITY_PRESET=hidden",
+        "-DCMAKE_VISIBILITY_INLINES_HIDDEN=ON", "-DCMAKE_POLICY_DEFAULT_CMP0063=NEW",
+        # Asio otherwise forces default visibility on its headers (push_options.hpp).
+        "-DCMAKE_CXX_FLAGS=-DBOOST_ASIO_DISABLE_VISIBILITY", "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
         f"-DCPM_SOURCE_CACHE={(source / '.cache/cpm').as_posix()}",
         "-DCPMUTIL_FORCE_BUNDLED=ON", "-DYUZU_USE_BUNDLED_FFMPEG=ON",
         "-DYUZU_USE_BUNDLED_SDL3=ON", "-DANDROID_ARM_NEON=ON",
@@ -162,7 +169,8 @@ def build_eden(source: Path, output: Path, ref: str = "master", jobs: int = 2,
          "omnidroid-eden-engine", "hook_impl", "main_hook", "gsl_alloc_hook", "file_redirect_hook"])
     engine = next(build.rglob(ENGINE_LIBRARY))
     nm = next((ndk / "toolchains/llvm/prebuilt").glob("*/bin/llvm-nm*"))
-    run([sys.executable, str(ENGINE / "verify_boundary.py"), "--compile-commands", str(build / "compile_commands.json"),
+    run([sys.executable, str(VERIFY_BOUNDARY), "--policy", str(ENGINE / "boundary.json"),
+         "--compile-commands", str(build / "compile_commands.json"),
          "--library", str(engine), "--nm", str(nm)])
     base_hooks = CORES_ROOT.parent / "omnidroid-app/src/main/jniLibs/arm64-v8a"
     stage_libraries(build, source, output, commit, ndk,

@@ -60,12 +60,14 @@ def build(source: Path = SOURCE, output: Path = OUTPUT, jobs: int = 2, build_roo
     core_build = build_root / "core"
     env = dict(os.environ, NDK_VERSION=NDK_VERSION, CMAKE_VERSION=cmake.parent.parent.name,
                ANDROID_API=str(API), BUILD_DIR=str(core_build), ARM_MARCH="armv8.2-a+dotprod+fp16")
+    # ThinLTO for the emulator and the engine library (upstream's USE_LTO; configure.sh defaults it off).
     run("bash", str(staged_source / "android/configure.sh"), "-DANDROID_STL=c++_static",
-        "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON", env=env)
+        "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON", "-DUSE_LTO=ON", env=env)
     run(str(cmake), "--build", str(core_build), "--target", "omnidroid-ps3-engine", "--parallel", str(jobs))
     core_library = core_build / "omnidroid-engine/libomnidroid-armsx3.so"
     nm = next((ndk / "toolchains/llvm/prebuilt").glob("*/bin/llvm-nm" + suffix))
-    run("python3", str(ROOT / "modules/ps3/engine/verify_boundary.py"),
+    run("python3", str(ROOT / "modules/host/tools/verify_boundary.py"),
+        "--policy", str(ROOT / "modules/ps3/engine/boundary.json"),
         "--compile-commands", str(core_build / "compile_commands.json"),
         "--library", str(core_library), "--nm", str(nm))
     stage_library(core_library, output, commit, ndk)

@@ -67,7 +67,7 @@ def build(source: Path = SOURCE, output: Path = OUTPUT, jobs: int = 2, build_roo
     run(cmake, "--build", str(core_build), "--target", "omnidroid-vita-engine", "--parallel", str(jobs), env=env)
     library = next(core_build.rglob(LIBRARY))
     nm = next((ndk / "toolchains/llvm/prebuilt").glob("*/bin/llvm-nm"))
-    run("python3", str(ENGINE / "verify_boundary.py"),
+    run("python3", str(ROOT / "modules/host/tools/verify_boundary.py"), "--policy", str(ENGINE / "boundary.json"),
         "--compile-commands", str(core_build / "compile_commands.json"),
         "--library", str(library), "--nm", str(nm))
     stage_library(library, output, commit, ndk)

@@ -1,12 +1,12 @@
 {
   "repository": "https://git.eden-emu.dev/eden-emu/eden.git",
-  "commit": "80b718a6daa453d76eae3590282cb074c53b824b",
+  "commit": "66dd75087d4d148507c84179130379a35e0884e7",
   "abi": "arm64-v8a",
   "ndk": "30.0.16248370",
   "android_api": 26,
   "configuration": "Release",
   "sha256": {
-    "libomnidroid-eden.so": "8b559f0c79f157805f59701a8d8ade4e316f7ee480c39bad9df5bcbeeb382098",
+    "libomnidroid-eden.so": "2b877b0a1563c7dda0a9ba945acd5f7e1f0832e045f031f814d24d2e0d5aba98",
     "libhook_impl.so": "7319fd2255ac6ab6a736b86d9a1abec832cbf1709430a3b947a8a8b532aee9b6",
     "libmain_hook.so": "5096593b2357ca996771ef1266d1ba60662d6093d9aaad02ce62b99739760eb4",
     "libgsl_alloc_hook.so": "9bf06403018f8a9a0f76ca95c601094b31bfd7839fb44bbfac704747e91f3d59",

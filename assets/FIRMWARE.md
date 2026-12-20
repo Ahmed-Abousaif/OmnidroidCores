@@ -6,6 +6,7 @@ These packages are used by Omnidroid's managed firmware installer, following the
 - `pc-engine-cd.zip`: Geargrafx Super CD-ROM² System Card 3.0 (`syscard3.pce`).
 - `colecovision.zip`: Gearcoleco ColecoVision BIOS.
 - `msx.zip`: shared fMSX firmware for MSX/MSX2, disk support and the supported sound/font expansions.
+- `fds.zip`: FCEUmm Famicom Disk System BIOS (`disksys.rom`).
 
 `firmware-sources.json` records the exact upstream source revisions, download URLs, MD5 values, SHA-256 values and sizes. Package entries use the filenames expected by the cores.
 

@@ -85,6 +85,15 @@
         "md5": "38179df8f4ac870017db21ebcbf53114",
         "source": "retropie"
       }
+    ],
+    "fds": [
+      {
+        "name": "disksys.rom",
+        "sourcePath": "BIOS/disksys.rom",
+        "size": 8192,
+        "md5": "ca30b50f880eb660a320674ed365ef7a",
+        "source": "retropie"
+      }
     ]
   },
   "sources": {

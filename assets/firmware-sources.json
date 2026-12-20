@@ -141,6 +141,22 @@
           "sha256": "e11527b3b96ce112a037138988ca72fd117a6b0779c2480d9e03eaebece3d9ce"
         }
       ]
+    },
+    "fds": {
+      "file": "fds.zip",
+      "size": 5736,
+      "sha256": "094f5d2606498a1b2e8fac50aa50698c7b4c8495040976ab67b34510a0072a0f",
+      "files": [
+        {
+          "name": "disksys.rom",
+          "sourcePath": "BIOS/disksys.rom",
+          "size": 8192,
+          "md5": "ca30b50f880eb660a320674ed365ef7a",
+          "source": "retropie",
+          "sourceUrl": "https://raw.githubusercontent.com/archtaurus/RetroPieBIOS/c4ba6e653a7e431b31c5a3ec4a6577081102cf20/BIOS/disksys.rom",
+          "sha256": "99c18490ed9002d9c6d999b9d8d15be5c051bdfa7cc7e73318053c9a994b0178"
+        }
+      ]
     }
   }
 }

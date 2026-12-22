@@ -37,6 +37,7 @@ REQUIRED_EXPORTS: Set[str] = {
     "omni_ra_logout",
     "omni_ra_get_user_info",
     "omni_ra_cancel_async",
+    "omni_ra_begin_award_achievement",
     "omni_ra_http_complete",
     "omni_ra_set_memory_map",
     "omni_ra_dump_memory_regions",

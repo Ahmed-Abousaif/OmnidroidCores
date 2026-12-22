@@ -59,6 +59,7 @@ typedef struct fake_host_ctx_s {
 
   int defer_http;
   int fail_award_remaining;
+  const char* award_override; /* body returned for r=awardachievement when set */
   fake_http_entry_t queue[32];
   int queue_count;
 
@@ -211,6 +212,8 @@ static const char* build_fixture_response(fake_host_ctx_t* ctx, const char* post
     return "{\"Success\":true}";
   }
   if (strstr(post_data, "r=awardachievement")) {
+    if (ctx->award_override)
+      return ctx->award_override;
     if (ctx->fail_award_remaining > 0) {
       ctx->fail_award_remaining--;
       *out_status = OMNI_RA_HTTP_RETRYABLE_CLIENT_ERROR;
@@ -283,7 +286,7 @@ static omni_ra_host_t make_host(fake_host_ctx_t* ctx, const omni_ra_file_callbac
 static void test_abi_version_and_struct_sizes(void) {
   uint32_t ver = omni_ra_abi_version();
   ASSERT_EQ(OMNI_RA_ABI_MAJOR(ver), 1);
-  ASSERT_EQ(OMNI_RA_ABI_MINOR(ver), 0);
+  ASSERT_EQ(OMNI_RA_ABI_MINOR(ver), 1);
 
   omni_ra_build_info_t info;
   memset(&info, 0, sizeof(info));
@@ -534,9 +537,74 @@ static void test_login_load_trigger_retry_hardcore_progress_and_multi_instance(v
   omni_ra_destroy(ra);
 }
 
+static void test_delayed_award_achievement(void) {
+  fake_host_ctx_t ctx;
+  memset(&ctx, 0, sizeof(ctx));
+  ctx.now_ms = 1000;
+  omni_ra_host_t h = make_host(&ctx, NULL);
+  omni_ra_t* ra = omni_ra_create(&h);
+  ASSERT_TRUE(ra != NULL);
+
+  /* Not logged in: callback runs once with LOGIN_REQUIRED and nothing is sent */
+  ctx.async_calls = 0;
+  ASSERT_TRUE(omni_ra_begin_award_achievement(ra, 5501, 0, "abc123", 60, async_cb, &ctx) == NULL);
+  ASSERT_EQ(ctx.async_calls, 1);
+  ASSERT_EQ(ctx.last_async_result, OMNI_RA_ERR_LOGIN_REQUIRED);
+  ASSERT_EQ(ctx.queue_count, 0);
+
+  omni_ra_login_with_token(ra, "PlayerOne", "Tok12345", async_cb, &ctx);
+  flush_http(ra, &ctx);
+  ASSERT_EQ(ctx.last_async_result, OMNI_RA_OK);
+
+  /* Accepted: request carries the achievement, softcore flag, hash and delay */
+  ctx.async_calls = 0;
+  omni_ra_begin_award_achievement(ra, 5501, 0, "abc123", 3600, async_cb, &ctx);
+  ASSERT_EQ(ctx.queue_count, 1);
+  ASSERT_TRUE(strstr(ctx.queue[0].post_data, "r=awardachievement") != NULL);
+  ASSERT_TRUE(strstr(ctx.queue[0].post_data, "u=PlayerOne") != NULL);
+  ASSERT_TRUE(strstr(ctx.queue[0].post_data, "a=5501") != NULL);
+  ASSERT_TRUE(strstr(ctx.queue[0].post_data, "h=0") != NULL);
+  ASSERT_TRUE(strstr(ctx.queue[0].post_data, "m=abc123") != NULL);
+  ASSERT_TRUE(strstr(ctx.queue[0].post_data, "o=3600") != NULL);
+  flush_http(ra, &ctx);
+  ASSERT_EQ(ctx.async_calls, 1);
+  ASSERT_EQ(ctx.last_async_result, OMNI_RA_OK);
+
+  /* Already unlocked on the server counts as accepted */
+  ctx.async_calls = 0;
+  ctx.award_override = "{\"Success\":false,\"Error\":\"User already has this achievement unlocked.\"}";
+  omni_ra_begin_award_achievement(ra, 5501, 0, "abc123", 10, async_cb, &ctx);
+  flush_http(ra, &ctx);
+  ASSERT_EQ(ctx.async_calls, 1);
+  ASSERT_EQ(ctx.last_async_result, OMNI_RA_OK);
+
+  /* Rejected: error is reported with the server's message */
+  ctx.async_calls = 0;
+  ctx.award_override = "{\"Success\":false,\"Error\":\"Achievement not found\"}";
+  omni_ra_begin_award_achievement(ra, 9999, 0, "abc123", 10, async_cb, &ctx);
+  flush_http(ra, &ctx);
+  ASSERT_EQ(ctx.async_calls, 1);
+  ASSERT_TRUE(ctx.last_async_result != OMNI_RA_OK);
+  ASSERT_TRUE(strstr(ctx.last_error, "Achievement not found") != NULL);
+
+  /* Custom host is used for direct requests too */
+  ctx.award_override = NULL;
+  ASSERT_EQ(omni_ra_set_host(ra, "https://staging.example.test"), OMNI_RA_OK);
+  omni_ra_begin_award_achievement(ra, 5501, 0, "abc123", 10, async_cb, &ctx);
+  ASSERT_EQ(ctx.queue_count, 1);
+  ASSERT_TRUE(strstr(ctx.queue[0].url, "staging.example.test") != NULL);
+  flush_http(ra, &ctx);
+
+  /* Teardown with an award still in flight */
+  omni_ra_begin_award_achievement(ra, 5501, 0, "abc123", 10, async_cb, &ctx);
+  ASSERT_EQ(ctx.queue_count, 1);
+  omni_ra_destroy(ra);
+}
+
 int main(void) {
   test_abi_version_and_struct_sizes();
   test_login_load_trigger_retry_hardcore_progress_and_multi_instance();
+  test_delayed_award_achievement();
   printf("All omni_ra C ABI tests passed.\n");
   return 0;
 }

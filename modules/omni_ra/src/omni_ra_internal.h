@@ -7,6 +7,7 @@
 #endif
 
 #include "omni_ra.h"
+#include "rc_api_runtime.h"
 #include "rc_client.h"
 #include "rc_compat.h"
 #include "rc_consoles.h"
@@ -53,6 +54,7 @@ struct omni_ra_s {
 
   rc_client_t* client;
   char* user_agent;
+  char* host_name; /* last omni_ra_set_host value, for direct API requests */
 
   rc_mutex_t http_lock;
   uint64_t next_request_id;

@@ -704,6 +704,7 @@ void omni_ra_destroy(omni_ra_t* ra) {
   rc_mutex_destroy(&ra->mem_lock);
   rc_mutex_destroy(&ra->http_lock);
   free(ra->user_agent);
+  free(ra->host_name);
   free(ra);
 }
 
@@ -724,7 +725,15 @@ int32_t omni_ra_set_user_agent(omni_ra_t* ra, const char* user_agent) {
 int32_t omni_ra_set_host(omni_ra_t* ra, const char* hostname) {
   if (!ra || !ra->client)
     return OMNI_RA_ERR_INVALID_STATE;
+  char* copy = NULL;
+  if (hostname && hostname[0]) {
+    copy = omni_strdup(hostname);
+    if (!copy)
+      return OMNI_RA_ERR_OUT_OF_MEMORY;
+  }
   rc_client_set_host(ra->client, hostname);
+  free(ra->host_name);
+  ra->host_name = copy;
   return OMNI_RA_OK;
 }
 
@@ -1039,6 +1048,115 @@ omni_ra_async_t* omni_ra_begin_identify_and_change_media(
     omni_ra_async_cb_t cb, void* cb_userdata) {
   return omni_ra_dispatch_async(
       ra, OMNI_ASYNC_CHANGE_MEDIA, file_path_utf8, NULL, 0, data, data_size, cb, cb_userdata);
+}
+
+/* =========================================================================
+ * ABI 1.1: delayed achievement award
+ * ========================================================================= */
+
+typedef struct omni_ra_award_req_s {
+  omni_ra_async_cb_t cb;
+  void* cb_userdata;
+} omni_ra_award_req_t;
+
+static int omni_ra_is_already_awarded(const char* message) {
+  static const char prefix[] = "User already has";
+  return message && strncmp(message, prefix, sizeof(prefix) - 1) == 0;
+}
+
+static void RC_CCONV omni_ra_award_server_cb(
+    const rc_api_server_response_t* server_response, void* callback_data) {
+  omni_ra_award_req_t* req = (omni_ra_award_req_t*)callback_data;
+  if (!req)
+    return;
+
+  rc_api_award_achievement_response_t response;
+  memset(&response, 0, sizeof(response));
+  int result = rc_api_process_award_achievement_server_response(&response, server_response);
+
+  int32_t status = OMNI_RA_OK;
+  const char* message = NULL;
+  if (server_response && server_response->http_status_code == RC_API_SERVER_RESPONSE_CLIENT_ERROR) {
+    status = OMNI_RA_ERR_NO_RESPONSE;
+    message = "No response from the RetroAchievements server";
+  } else if (result != RC_OK) {
+    status = omni_ra_is_already_awarded(response.response.error_message) ? OMNI_RA_OK : (int32_t)result;
+    message = response.response.error_message ? response.response.error_message : rc_error_str(result);
+  } else if (!response.response.succeeded) {
+    if (omni_ra_is_already_awarded(response.response.error_message)) {
+      status = OMNI_RA_OK;
+    } else {
+      status = OMNI_RA_ERR_API_FAILURE;
+      message = response.response.error_message ? response.response.error_message : "Award rejected";
+    }
+  }
+
+  if (req->cb)
+    req->cb(req->cb_userdata, status, status == OMNI_RA_OK ? NULL : message);
+  rc_api_destroy_award_achievement_response(&response);
+  free(req);
+}
+
+omni_ra_async_t* omni_ra_begin_award_achievement(
+    omni_ra_t* ra, uint32_t achievement_id, int32_t hardcore, const char* game_hash,
+    uint32_t seconds_since_unlock, omni_ra_async_cb_t cb, void* cb_userdata) {
+  if (!ra || !ra->client) {
+    if (cb)
+      cb(cb_userdata, OMNI_RA_ERR_INVALID_STATE, "omni_ra instance is null");
+    return NULL;
+  }
+  if (achievement_id == 0) {
+    if (cb)
+      cb(cb_userdata, OMNI_RA_ERR_INVALID_ARGUMENT, "achievement_id is 0");
+    return NULL;
+  }
+
+  const rc_client_user_t* user = rc_client_get_user_info(ra->client);
+  if (!user || !user->username || !user->token || !user->token[0]) {
+    if (cb)
+      cb(cb_userdata, OMNI_RA_ERR_LOGIN_REQUIRED, "Not logged in");
+    return NULL;
+  }
+
+  rc_api_award_achievement_request_t params;
+  memset(&params, 0, sizeof(params));
+  params.username = user->username;
+  params.api_token = user->token;
+  params.achievement_id = achievement_id;
+  params.hardcore = hardcore ? 1 : 0;
+  params.game_hash = (game_hash && game_hash[0]) ? game_hash : NULL;
+  params.seconds_since_unlock = seconds_since_unlock;
+
+  rc_api_host_t host;
+  memset(&host, 0, sizeof(host));
+  host.host = ra->host_name;
+
+  rc_api_request_t request;
+  memset(&request, 0, sizeof(request));
+  int result = rc_api_init_award_achievement_request_hosted(&request, &params, &host);
+  if (result != RC_OK) {
+    if (cb)
+      cb(cb_userdata, (int32_t)result, rc_error_str(result));
+    return NULL;
+  }
+
+  omni_ra_award_req_t* req = (omni_ra_award_req_t*)calloc(1, sizeof(*req));
+  if (!req) {
+    rc_api_destroy_request(&request);
+    if (cb)
+      cb(cb_userdata, OMNI_RA_ERR_OUT_OF_MEMORY, "out of memory");
+    return NULL;
+  }
+  req->cb = cb;
+  req->cb_userdata = cb_userdata;
+
+  /* Same transport as rc_client: host.http_request, completed by omni_ra_http_complete.
+   * The host copies the request strings before returning, so the request is freed here. */
+  omni_ra_server_call_cb(&request, omni_ra_award_server_cb, req, ra->client);
+  rc_api_destroy_request(&request);
+
+  /* Fire-and-forget: cb always runs exactly once; there is no handle to cancel. */
+  return NULL;
 }
 
 void omni_ra_unload_game(omni_ra_t* ra) {

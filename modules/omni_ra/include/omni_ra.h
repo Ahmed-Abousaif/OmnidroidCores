@@ -23,7 +23,7 @@ extern "C" {
  * Minor: additive fields at struct tails or new omni_ra_* symbols.
  * ========================================================================= */
 #define OMNI_RA_ABI_VERSION_MAJOR 1u
-#define OMNI_RA_ABI_VERSION_MINOR 0u
+#define OMNI_RA_ABI_VERSION_MINOR 1u
 #define OMNI_RA_MAKE_ABI_VERSION(major, minor) ((((uint32_t)(major)) << 16) | ((uint32_t)(minor) & 0xFFFFu))
 #define OMNI_RA_ABI_MAJOR(ver) (((uint32_t)(ver)) >> 16)
 #define OMNI_RA_ABI_MINOR(ver) (((uint32_t)(ver)) & 0xFFFFu)
@@ -431,6 +431,14 @@ OMNI_RA_EXPORT omni_ra_async_t* omni_ra_begin_load_game_hash(
 OMNI_RA_EXPORT omni_ra_async_t* omni_ra_begin_identify_and_change_media(
     omni_ra_t* ra, const char* file_path_utf8, const uint8_t* data, uint64_t data_size,
     omni_ra_async_cb_t cb, void* cb_userdata);
+/* ABI 1.1: submit an unlock earned earlier (e.g. offline) for the logged-in user.
+ * Sends rcheevos' award request, with seconds_since_unlock, through host.http_request.
+ * cb runs exactly once with OMNI_RA_OK when the server accepted the unlock or already
+ * had it. Returns NULL; the request cannot be cancelled. Omnidroid always passes
+ * hardcore = 0: delayed unlocks are never submitted as Hardcore. */
+OMNI_RA_EXPORT omni_ra_async_t* omni_ra_begin_award_achievement(
+    omni_ra_t* ra, uint32_t achievement_id, int32_t hardcore, const char* game_hash,
+    uint32_t seconds_since_unlock, omni_ra_async_cb_t cb, void* cb_userdata);
 OMNI_RA_EXPORT void omni_ra_unload_game(omni_ra_t* ra);
 OMNI_RA_EXPORT int32_t omni_ra_is_game_loaded(const omni_ra_t* ra);
 OMNI_RA_EXPORT int32_t omni_ra_get_load_state(const omni_ra_t* ra);

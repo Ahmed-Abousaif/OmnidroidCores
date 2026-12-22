@@ -42,6 +42,16 @@ Every struct crossing the ABI boundary starts with `uint32_t struct_size;`.
 | `omni_ra_idle`, `omni_ra_can_pause`, `omni_ra_begin_*`, `omni_ra_unload_game`, queries | Safe from UI/emulation/worker threads via internal `rc_client` mutex, provided `ra` stays alive. Never invoke frame-blocking operations on the UI/main thread. |
 | `omni_ra_http_complete` | Any background HTTP worker thread while `ra` is alive and not destroying. Must eventually be called for every request emitted by `host->http_request` unless `omni_ra_destroy` aborts the instance. |
 
+## ABI 1.1: Delayed Achievement Awards
+
+`omni_ra_begin_award_achievement(ra, achievement_id, hardcore, game_hash, seconds_since_unlock, cb, cb_userdata)` submits an unlock that was earned earlier but never reached the server, for example while offline. Hosts resolve it with `dlsym`, since 1.0 modules do not export it.
+
+- It needs a logged-in user (`OMNI_RA_ERR_LOGIN_REQUIRED` otherwise) and builds rcheevos' award request, including `seconds_since_unlock`, against the host set with `omni_ra_set_host`.
+- The request goes out through `host->http_request` and completes through `omni_ra_http_complete`, like every other request.
+- `cb` runs exactly once: `OMNI_RA_OK` when the server accepted the unlock or already had it ("User already has ..."), otherwise an error code with the server's message. If the instance is destroyed first, `cb` gets `OMNI_RA_ERR_NO_RESPONSE`.
+- It returns `NULL` and cannot be cancelled.
+- The module sends whatever `hardcore` flag it is given. Omnidroid always passes `0`, because delayed unlocks are never submitted as Hardcore.
+
 ## Symbol Hygiene
 
 On Android and Linux, only `omni_ra_*` symbols are exported (`-fvisibility=hidden`, `--version-script=exports.map`, `--exclude-libs,ALL`). Android shared library dependencies are strictly limited to `libc`, `libm`, and `libdl` (zero `libc++`, `liblog`, `libandroid`, or JNI dependencies).

@@ -31,18 +31,23 @@ def build_package(entries: list[dict], sources: dict) -> tuple[bytes, list[dict]
     output = io.BytesIO()
     with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
         for entry in sorted(entries, key=lambda item: item["name"]):
-            source = sources[entry["source"]]
-            repo = source["repository"].removeprefix("https://github.com/")
-            url = "https://raw.githubusercontent.com/" + repo + "/" + source["revision"] + "/" + urllib.parse.quote(entry["sourcePath"], safe="/")
-            with urllib.request.urlopen(url, timeout=60) as response:
-                payload = response.read(entry["size"] + 1)
+            origin = {}
+            if "localPath" in entry:
+                payload = (ROOT / entry["localPath"]).read_bytes()
+            else:
+                source = sources[entry["source"]]
+                repo = source["repository"].removeprefix("https://github.com/")
+                url = "https://raw.githubusercontent.com/" + repo + "/" + source["revision"] + "/" + urllib.parse.quote(entry["sourcePath"], safe="/")
+                origin = {"sourceUrl": url}
+                with urllib.request.urlopen(url, timeout=60) as response:
+                    payload = response.read(entry["size"] + 1)
             if len(payload) != entry["size"] or hashlib.md5(payload).hexdigest() != entry["md5"]:
                 raise ValueError(f"Upstream firmware checksum mismatch: {entry['name']}: got {len(payload)} bytes, MD5 {hashlib.md5(payload).hexdigest()}; expected {entry['size']} bytes, {entry['md5']}")
             info = zipfile.ZipInfo(entry["name"], date_time=(1980, 1, 1, 0, 0, 0))
             info.create_system = 3
             info.external_attr = 0o100644 << 16
             archive.writestr(info, payload, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
-            records.append({**entry, "sourceUrl": url, "sha256": hashlib.sha256(payload).hexdigest()})
+            records.append({**entry, **origin, "sha256": hashlib.sha256(payload).hexdigest()})
     data = output.getvalue()
     validate_package(data, entries)
     return data, records

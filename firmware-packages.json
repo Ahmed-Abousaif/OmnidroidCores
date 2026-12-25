@@ -94,6 +94,14 @@
         "md5": "ca30b50f880eb660a320674ed365ef7a",
         "source": "retropie"
       }
+    ],
+    "neo-geo": [
+      {
+        "name": "neogeo.zip",
+        "localPath": "placeholders/neogeo.zip",
+        "size": 291,
+        "md5": "ffa254acf3d09d92987c7ef1b1daccba"
+      }
     ]
   },
   "sources": {

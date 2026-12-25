@@ -7,9 +7,9 @@ These packages are used by Omnidroid's managed firmware installer, following the
 - `colecovision.zip`: Gearcoleco ColecoVision BIOS.
 - `msx.zip`: shared fMSX firmware for MSX/MSX2, disk support and the supported sound/font expansions.
 - `fds.zip`: FCEUmm Famicom Disk System BIOS (`disksys.rom`).
-- `neo-geo.zip`: a placeholder `neogeo.zip` for FBNeo. It holds only a text file, has no SNK code or data, and does not start Neo Geo games. The app never replaces a player's own `neogeo.zip` with it.
+- `neo-geo.zip`: Neo Geo BIOS (`neogeo.zip`) for FBNeo, checked directly into `assets/` and bundled for offline installation.
 
-`firmware-sources.json` records the exact upstream source revisions, download URLs, MD5 values, SHA-256 values and sizes. Entries with a `localPath` come from this repository instead of a download. Package entries use the filenames expected by the cores.
+`firmware-sources.json` records the exact upstream source revisions, download URLs, MD5 values, SHA-256 values and sizes for the upstream-fetched packages. Package entries use the filenames expected by the cores.
 
 The root `firmware-packages.json` is the generation specification. Run `python package_firmware.py` from OmnidroidCores to regenerate the ZIPs, or `python package_firmware.py --verify` to validate checked-in archives without network access. Downloads and archive entries must match the declared checksums. Tests also reject missing, extra, duplicate and malformed entries.
 
